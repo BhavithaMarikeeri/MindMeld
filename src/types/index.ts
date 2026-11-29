@@ -246,3 +246,120 @@ export interface GeneratedProjectIdea {
   suggestedRoles: { role: TeamRole; rationale: string }[];
 }
 
+// ====================================================================
+// STUDY CIRCLES ECOSYSTEM TYPES
+// ====================================================================
+
+export type StudySubject =
+  | 'DSA'
+  | 'C++'
+  | 'Java'
+  | 'Python'
+  | 'Web Development'
+  | 'Mathematics'
+  | 'Physics'
+  | 'Chemistry'
+  | 'AI/ML'
+  | 'Data Science'
+  | 'Operating Systems'
+  | 'DBMS'
+  | 'Computer Networks'
+  | 'Cybersecurity';
+
+export type StudyLevel = 'Beginner' | 'Intermediate' | 'Advanced';
+
+export type StudySessionType =
+  | 'Silent Study'
+  | 'Group Discussion'
+  | 'Doubt Solving'
+  | 'Problem Solving'
+  | 'Exam Preparation';
+
+export type StudySessionStatus = 'upcoming' | 'live' | 'completed' | 'cancelled';
+
+export interface StudyChecklistItem {
+  id: string;
+  text: string;
+  completedBy: string[]; // student ids who checked it off
+  createdById: string;
+}
+
+export interface StudySession {
+  id: string;
+  title: string;
+  subject: StudySubject;
+  topic: string;
+  description: string;
+  studyGoal?: string;
+  hostId: string;
+  hostName?: string;
+  hostAvatar?: string;
+  host?: StudentProfile;
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:mm (24hr)
+  durationMinutes: 25 | 30 | 45 | 60 | 90 | 120 | number;
+  maxParticipants: number;
+  studyLevel?: StudyLevel;
+  level?: StudyLevel;
+  sessionType: StudySessionType;
+  isPrivate: boolean;
+  passcode?: string;
+  meetingLink?: string;
+  status: StudySessionStatus;
+  participantIds: string[];
+  participants?: StudentProfile[];
+  checklist?: StudyChecklistItem[];
+  notes?: string;
+  createdAt: string;
+}
+
+export interface StudyMessage {
+  id: string;
+  sessionId: string;
+  senderId: string;
+  senderName: string;
+  senderAvatar: string;
+  content: string;
+  timestamp: string;
+}
+
+export interface DailyStudyLog {
+  date: string; // YYYY-MM-DD
+  minutes: number;
+  minutesStudied?: number;
+  sessionIds: string[];
+  sessionsCount?: number;
+}
+
+export interface StudyStreakData {
+  studentId: string;
+  currentStreak: number;
+  longestStreak: number;
+  totalStudyDays: number;
+  totalStudyMinutes: number;
+  weeklyGoalHours: number;
+  completedSessionsCount: number;
+  lastStudiedDate?: string; // YYYY-MM-DD
+  studyDates: Record<string, DailyStudyLog>;
+  unlockedMilestones: number[]; // e.g. [3, 7]
+}
+
+export interface StudyBuddyMatch {
+  student: StudentProfile;
+  sharedSubjects: StudySubject[];
+  matchingScore: number;
+  explanation: string;
+  preferredTimes: string[];
+}
+
+export interface StudyStreakMilestone {
+  id?: string;
+  days: number;
+  title: string;
+  tagline: string;
+  xpReward: number;
+  tier: 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'master';
+  icon?: string;
+}
+
+

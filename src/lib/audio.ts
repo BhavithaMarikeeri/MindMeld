@@ -102,6 +102,29 @@ class SoundEngine {
       osc.stop(ctx.currentTime + 0.08);
     } catch {}
   }
+
+  // Pomodoro / study interval completion bell (gentle harmonic chime)
+  playTimerComplete() {
+    try {
+      const ctx = this.getContext();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.12);
+
+        gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.7);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.12);
+        osc.stop(ctx.currentTime + idx * 0.12 + 0.7);
+      });
+    } catch {}
+  }
 }
 
 export const soundEffects = new SoundEngine();

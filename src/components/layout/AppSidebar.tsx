@@ -24,7 +24,9 @@ import {
   LogOut,
   Menu,
   X,
-  Bell
+  Bell,
+  BookOpen,
+  Flame
 } from "lucide-react";
 import { Badge } from "../ui/badge";
 
@@ -35,6 +37,7 @@ export function AppSidebar() {
 
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Study Circles", href: "/study", icon: BookOpen, badge: "Live" },
     { label: "Discover Students", href: "/discover", icon: Search },
     { label: "AI Matching", href: "/matching", icon: Sparkles, badge: "AI" },
     { label: "Team Roulette", href: "/roulette", icon: Dices, badge: "New" },

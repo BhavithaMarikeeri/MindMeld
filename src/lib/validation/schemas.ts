@@ -65,3 +65,23 @@ export const FeedbackSchema = z.object({
   constructiveNote: z.string().min(10, "Constructive note must be at least 10 characters").max(600)
 });
 
+export const CreateStudySessionSchema = z.object({
+  title: z.string().min(3, "Title must be at least 3 characters").max(80, "Title is too long"),
+  subject: z.string().min(1, "Please select a subject"),
+  topic: z.string().min(2, "Topic must be at least 2 characters").max(80),
+  description: z.string().min(10, "Please describe the study goal/agenda (at least 10 chars)").max(600),
+  date: z.string().min(1, "Date is required"),
+  startTime: z.string().min(1, "Start time is required"),
+  durationMinutes: z.enum(["25", "30", "45", "60", "90", "120"]).transform((v) => parseInt(v, 10)),
+  maxParticipants: z.number().min(2, "Minimum 2 participants").max(50, "Maximum 50 participants"),
+  level: z.enum(["Beginner", "Intermediate", "Advanced"]),
+  sessionType: z.enum(["Silent Study", "Group Discussion", "Doubt Solving", "Problem Solving", "Exam Preparation"]),
+  isPrivate: z.boolean().default(false),
+  meetingLink: z.string().url("Must be a valid meeting URL").optional().or(z.literal(""))
+});
+
+export const StudyGoalSchema = z.object({
+  weeklyGoalHours: z.number().min(1, "Minimum 1 hour").max(80, "Maximum 80 hours")
+});
+
+

@@ -7,7 +7,10 @@ import {
   ConnectionRequest,
   ActivityNotification,
   ChatMessage,
-  AnonymousFeedback
+  AnonymousFeedback,
+  StudySession,
+  StudyMessage,
+  StudyStreakData
 } from "@/types";
 
 export const DEMO_STUDENTS: StudentProfile[] = [
@@ -642,4 +645,236 @@ export const DEMO_FEEDBACK: AnonymousFeedback[] = [
     isModerated: true
   }
 ];
+
+// ====================================================================
+// STUDY CIRCLES SEED DATA
+// ====================================================================
+
+export const DEMO_STUDY_SESSIONS: StudySession[] = [
+  {
+    id: "study-1",
+    title: "DSA Sprint: Graphs, BFS/DFS & Shortest Path",
+    subject: "DSA",
+    topic: "Dijkstra Algorithm & Topological Sort",
+    description: "Deep collaborative problem-solving session. We will solve 3 LeetCode Medium/Hard graph problems together and analyze time/space trade-offs.",
+    studyGoal: "Solve 3 graph questions & implement Dijkstra from scratch without reference.",
+    hostId: "student-1",
+    host: DEMO_STUDENTS[0],
+    date: "2026-11-15",
+    startTime: "19:00",
+    durationMinutes: 60,
+    maxParticipants: 6,
+    studyLevel: "Intermediate",
+    sessionType: "Problem Solving",
+    isPrivate: false,
+    status: "live", // HAPPENING RIGHT NOW!
+    participantIds: ["student-1", "student-2", "student-4", "student-6"],
+    checklist: [
+      { id: "chk-1", text: "Implement Adjacency List Graph representation in Python/C++", completedBy: ["student-1", "student-2"], createdById: "student-1" },
+      { id: "chk-2", text: "Solve Course Schedule (LeetCode 207 - Cycle Detection)", completedBy: ["student-1"], createdById: "student-1" },
+      { id: "chk-3", text: "Trace Network Delay Time (Dijkstra Min-Heap Optimization)", completedBy: [], createdById: "student-1" },
+      { id: "chk-4", text: "Review Tarjan's Strongly Connected Components concept", completedBy: [], createdById: "student-4" }
+    ],
+    notes: "# Key Takeaways\n- Dijkstra fails with negative weights; Bellman-Ford required.\n- Min-heap gives O((V + E) log V) complexity.\n- Kahn's algorithm simplifies in-degree tracking for DAGs.",
+    createdAt: "2026-11-15T08:00:00Z"
+  },
+  {
+    id: "study-2",
+    title: "System Design & Distributed DBMS Sharding",
+    subject: "DBMS",
+    topic: "Consistent Hashing, B-Trees & Write-Ahead Logging",
+    description: "Group discussion and architectural breakdown of distributed relational databases, horizontal partitioning, and ACID vs BASE trade-offs.",
+    studyGoal: "Map out partition failover strategy and master B+ Tree indexing mechanics.",
+    hostId: "student-2",
+    host: DEMO_STUDENTS[1],
+    date: "2026-11-15",
+    startTime: "20:30",
+    durationMinutes: 45,
+    maxParticipants: 5,
+    studyLevel: "Advanced",
+    sessionType: "Group Discussion",
+    isPrivate: false,
+    status: "upcoming", // Starting soon today
+    participantIds: ["student-2", "student-3", "student-5"],
+    checklist: [
+      { id: "chk-5", text: "Analyze Write-Ahead Logging (WAL) and crash recovery", completedBy: [], createdById: "student-2" },
+      { id: "chk-6", text: "Contrast 2-Phase Commit vs Saga Pattern", completedBy: [], createdById: "student-2" }
+    ],
+    notes: "Discussion notes will be generated collaboratively during session.",
+    createdAt: "2026-11-14T14:00:00Z"
+  },
+  {
+    id: "study-3",
+    title: "PyTorch & Transformer Attention Mechanics",
+    subject: "AI/ML",
+    topic: "Multi-Head Self-Attention & RoPE Embeddings",
+    description: "Exam and research revision. Dissecting the Transformer paper equation by equation and coding rotary positional embeddings.",
+    studyGoal: "Derive self-attention matrix equations and implement scaled dot-product attention.",
+    hostId: "student-5",
+    host: DEMO_STUDENTS[4],
+    date: "2026-11-15",
+    startTime: "22:00",
+    durationMinutes: 90,
+    maxParticipants: 4,
+    studyLevel: "Advanced",
+    sessionType: "Exam Preparation",
+    isPrivate: false,
+    status: "upcoming",
+    participantIds: ["student-5", "student-1"],
+    checklist: [
+      { id: "chk-7", text: "Derive QK^T / sqrt(d_k) normalization rationale", completedBy: [], createdById: "student-5" },
+      { id: "chk-8", text: "Implement RoPE rotary tensor multiplication in PyTorch", completedBy: [], createdById: "student-5" }
+    ],
+    notes: "Formula cheat sheet and tensor shape checklists prepared.",
+    createdAt: "2026-11-14T10:00:00Z"
+  },
+  {
+    id: "study-4",
+    title: "Operating Systems: Concurrency & Virtual Memory",
+    subject: "Operating Systems",
+    topic: "Page Replacement (LRU), Semaphores & Deadlock Avoidance",
+    description: "Hands-on doubt clearing and problem-solving for upcoming OS midterm exam. Reviewing Bankers algorithm and page fault calculations.",
+    studyGoal: "Master virtual-to-physical address translation and TLB caching.",
+    hostId: "student-4",
+    host: DEMO_STUDENTS[3],
+    date: "2026-11-16",
+    startTime: "18:00",
+    durationMinutes: 60,
+    maxParticipants: 5,
+    studyLevel: "Intermediate",
+    sessionType: "Doubt Solving",
+    isPrivate: false,
+    status: "upcoming",
+    participantIds: ["student-4", "student-6"],
+    checklist: [
+      { id: "chk-9", text: "Solve 3 Banker's algorithm safe-state allocation matrices", completedBy: [], createdById: "student-4" },
+      { id: "chk-10", text: "Trace multi-level page table walk", completedBy: [], createdById: "student-4" }
+    ],
+    notes: "",
+    createdAt: "2026-11-13T16:00:00Z"
+  },
+  {
+    id: "study-5",
+    title: "Next.js 14 App Router Deep Focus Session",
+    subject: "Web Development",
+    topic: "Server Actions, Parallel Routes & Intercepting Modals",
+    description: "Silent study room with shared timer. Work on personal portfolio or hackathon web projects while keeping each other accountable.",
+    studyGoal: "Complete 2 clean Pomodoro blocks of uninterrupted frontend feature coding.",
+    hostId: "student-6",
+    host: DEMO_STUDENTS[5],
+    date: "2026-11-16",
+    startTime: "20:00",
+    durationMinutes: 50,
+    maxParticipants: 6,
+    studyLevel: "Intermediate",
+    sessionType: "Silent Study",
+    isPrivate: false,
+    status: "upcoming",
+    participantIds: ["student-6", "student-3"],
+    checklist: [
+      { id: "chk-11", text: "Block 1: Build client form with React Hook Form + Zod", completedBy: [], createdById: "student-6" },
+      { id: "chk-12", text: "Block 2: Wire server action with error boundaries", completedBy: [], createdById: "student-6" }
+    ],
+    notes: "",
+    createdAt: "2026-11-13T18:00:00Z"
+  },
+  {
+    id: "study-6",
+    title: "Modern C++ Smart Pointers & RAII Patterns",
+    subject: "C++",
+    topic: "std::unique_ptr, std::shared_ptr & Custom Deleters",
+    description: "Master modern memory safety patterns and move semantics in C++20. Clean memory leak prevention.",
+    studyGoal: "Implement a thread-safe object pool using unique_ptr and weak_ptr.",
+    hostId: "student-3",
+    host: DEMO_STUDENTS[2],
+    date: "2026-11-17",
+    startTime: "19:00",
+    durationMinutes: 45,
+    maxParticipants: 4,
+    studyLevel: "Beginner",
+    sessionType: "Problem Solving",
+    isPrivate: false,
+    status: "upcoming",
+    participantIds: ["student-3"],
+    checklist: [
+      { id: "chk-13", text: "Write custom deleter for POSIX file descriptors", completedBy: [], createdById: "student-3" }
+    ],
+    notes: "",
+    createdAt: "2026-11-14T09:00:00Z"
+  }
+];
+
+export const DEMO_STUDY_MESSAGES: StudyMessage[] = [
+  {
+    id: "sm-1",
+    sessionId: "study-1",
+    senderId: "student-1",
+    senderName: "Aria Vance",
+    senderAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    content: "Welcome everyone to tonight's DSA sprint! Let's start with Problem 1 on our checklist: Adjacency list representation with weights.",
+    timestamp: "2026-11-15T19:02:00Z"
+  },
+  {
+    id: "sm-2",
+    sessionId: "study-1",
+    senderId: "student-2",
+    senderName: "Marcus Sterling",
+    senderAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+    content: "I've scaffolded the C++ vector of pairs. Ready to jump into the Course Schedule cycle detection problem.",
+    timestamp: "2026-11-15T19:05:00Z"
+  },
+  {
+    id: "sm-3",
+    sessionId: "study-1",
+    senderId: "student-4",
+    senderName: "Kaelen Chen",
+    senderAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    content: "Remember to track 3 states for cycle detection: unvisited (0), visiting in recursion stack (1), and visited (2). That prevents exponential branching.",
+    timestamp: "2026-11-15T19:08:00Z"
+  }
+];
+
+export const DEMO_STUDY_STREAKS: Record<string, StudyStreakData> = {
+  "student-1": {
+    studentId: "student-1",
+    currentStreak: 8,
+    longestStreak: 14,
+    totalStudyDays: 22,
+    totalStudyMinutes: 1320, // 22 hours
+    weeklyGoalHours: 10,
+    completedSessionsCount: 19,
+    lastStudiedDate: "2026-11-14",
+    studyDates: {
+      "2026-11-01": { date: "2026-11-01", minutes: 60, sessionIds: ["s-prev-1"] },
+      "2026-11-02": { date: "2026-11-02", minutes: 45, sessionIds: ["s-prev-2"] },
+      "2026-11-03": { date: "2026-11-03", minutes: 90, sessionIds: ["s-prev-3"] },
+      "2026-11-04": { date: "2026-11-04", minutes: 45, sessionIds: ["s-prev-4"] },
+      "2026-11-05": { date: "2026-11-05", minutes: 60, sessionIds: ["s-prev-5"] },
+      "2026-11-07": { date: "2026-11-07", minutes: 60, sessionIds: ["s-prev-6"] }, // Start of 8-day streak
+      "2026-11-08": { date: "2026-11-08", minutes: 75, sessionIds: ["s-prev-7"] },
+      "2026-11-09": { date: "2026-11-09", minutes: 50, sessionIds: ["s-prev-8"] },
+      "2026-11-10": { date: "2026-11-10", minutes: 60, sessionIds: ["s-prev-9"] },
+      "2026-11-11": { date: "2026-11-11", minutes: 90, sessionIds: ["s-prev-10"] },
+      "2026-11-12": { date: "2026-11-12", minutes: 45, sessionIds: ["s-prev-11"] },
+      "2026-11-13": { date: "2026-11-13", minutes: 60, sessionIds: ["s-prev-12"] },
+      "2026-11-14": { date: "2026-11-14", minutes: 60, sessionIds: ["s-prev-13"] }
+    },
+    unlockedMilestones: [3, 7]
+  },
+  "student-2": {
+    studentId: "student-2",
+    currentStreak: 14,
+    longestStreak: 21,
+    totalStudyDays: 28,
+    totalStudyMinutes: 1850,
+    weeklyGoalHours: 12,
+    completedSessionsCount: 26,
+    lastStudiedDate: "2026-11-14",
+    studyDates: {
+      "2026-11-14": { date: "2026-11-14", minutes: 90, sessionIds: ["s-m-1"] }
+    },
+    unlockedMilestones: [3, 7, 14]
+  }
+};
+
 

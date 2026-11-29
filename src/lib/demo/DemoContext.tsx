@@ -11,10 +11,13 @@ import {
   ActivityNotification,
   ChatMessage,
   AnonymousFeedback,
-  GeneratedProjectIdea
+  GeneratedProjectIdea,
+  StudySession,
+  StudyMessage,
+  StudyStreakData
 } from "@/types";
 import { DemoStore } from "./store";
-import { DEMO_STUDENTS } from "./demoData";
+import { DEMO_STUDENTS, DEMO_STUDY_SESSIONS, DEMO_STUDY_STREAKS } from "./demoData";
 
 interface DemoContextType {
   currentUser: StudentProfile;
@@ -28,6 +31,9 @@ interface DemoContextType {
   messages: ChatMessage[];
   feedback: AnonymousFeedback[];
   savedIdeas: GeneratedProjectIdea[];
+  studySessions: StudySession[];
+  studyStreak: StudyStreakData;
+  savedSessionIds: string[];
   unreadNotifsCount: number;
   isDemoMode: boolean;
   switchUser: (userId: string) => void;
@@ -46,6 +52,16 @@ interface DemoContextType {
   sendMessage: (msg: Omit<ChatMessage, "id" | "timestamp">) => void;
   submitFeedback: (fb: Omit<AnonymousFeedback, "id" | "submittedAt" | "isModerated">) => void;
   saveProjectIdea: (idea: GeneratedProjectIdea) => void;
+  createStudySession: (session: StudySession) => void;
+  joinStudySession: (sessionId: string) => { success: boolean; message: string };
+  leaveStudySession: (sessionId: string) => void;
+  sendStudyMessage: (sessionId: string, content: string) => void;
+  updateStudyNotes: (sessionId: string, notes: string) => void;
+  toggleStudyTask: (sessionId: string, taskId: string) => void;
+  addStudyTask: (sessionId: string, text: string) => void;
+  completeQualifyingSession: (sessionId: string, durationMinutes: number) => any;
+  updateWeeklyGoalHours: (hours: number) => void;
+  toggleSaveSession: (sessionId: string) => boolean;
   resetAllDemoData: () => void;
   refreshState: () => void;
 }
@@ -65,11 +81,15 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [feedback, setFeedback] = useState<AnonymousFeedback[]>([]);
   const [savedIdeas, setSavedIdeas] = useState<GeneratedProjectIdea[]>([]);
+  const [studySessions, setStudySessions] = useState<StudySession[]>(DEMO_STUDY_SESSIONS);
+  const [studyStreak, setStudyStreak] = useState<StudyStreakData>(DEMO_STUDY_STREAKS["student-1"]);
+  const [savedSessionIds, setSavedSessionIds] = useState<string[]>([]);
   const [isDemoMode] = useState<boolean>(true); // Fallback active when Supabase env variables are unconfigured
 
   const refreshState = useCallback(() => {
     if (typeof window === "undefined") return;
-    setCurrentUser(DemoStore.getCurrentUser());
+    const user = DemoStore.getCurrentUser();
+    setCurrentUser(user);
     setAllStudents(DemoStore.getStudents());
     setTeams(DemoStore.getTeams());
     setTasks(DemoStore.getTasks());
@@ -80,6 +100,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setMessages(DemoStore.getMessages());
     setFeedback(DemoStore.getFeedback());
     setSavedIdeas(DemoStore.getSavedIdeas());
+    setStudySessions(DemoStore.getStudySessions());
+    setStudyStreak(DemoStore.getStudyStreak(user.id));
+    setSavedSessionIds(DemoStore.getSavedSessions(user.id));
   }, []);
 
   useEffect(() => {
@@ -171,6 +194,69 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     refreshState();
   };
 
+  const createStudySession = (session: StudySession) => {
+    DemoStore.createStudySession(session);
+    refreshState();
+  };
+
+  const joinStudySession = (sessionId: string) => {
+    const res = DemoStore.joinStudySession(sessionId, currentUser.id);
+    refreshState();
+    return res;
+  };
+
+  const leaveStudySession = (sessionId: string) => {
+    DemoStore.leaveStudySession(sessionId, currentUser.id);
+    refreshState();
+  };
+
+  const sendStudyMessage = (sessionId: string, content: string) => {
+    DemoStore.sendStudyMessage({
+      sessionId,
+      senderId: currentUser.id,
+      senderName: currentUser.fullName,
+      senderAvatar: currentUser.avatarUrl,
+      content
+    });
+    refreshState();
+  };
+
+  const updateStudyNotes = (sessionId: string, notes: string) => {
+    DemoStore.updateStudyNotes(sessionId, notes);
+    refreshState();
+  };
+
+  const toggleStudyTask = (sessionId: string, taskId: string) => {
+    DemoStore.toggleStudyTask(sessionId, taskId, currentUser.id);
+    refreshState();
+  };
+
+  const addStudyTask = (sessionId: string, text: string) => {
+    DemoStore.addStudyTask(sessionId, text, currentUser.id);
+    refreshState();
+  };
+
+  const completeQualifyingSession = (sessionId: string, durationMinutes: number) => {
+    const res = DemoStore.completeQualifyingStudySession({
+      sessionId,
+      studentId: currentUser.id,
+      sessionDurationMinutes: durationMinutes
+    });
+    refreshState();
+    return res;
+  };
+
+  const updateWeeklyGoalHours = (hours: number) => {
+    DemoStore.setWeeklyGoalHours(currentUser.id, hours);
+    refreshState();
+  };
+
+  const toggleSaveSession = (sessionId: string) => {
+    const res = DemoStore.toggleSaveSession(currentUser.id, sessionId);
+    refreshState();
+    return res;
+  };
+
   const resetAllDemoData = () => {
     DemoStore.resetDemoData();
     refreshState();
@@ -192,6 +278,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         messages,
         feedback,
         savedIdeas,
+        studySessions,
+        studyStreak,
+        savedSessionIds,
         unreadNotifsCount,
         isDemoMode,
         switchUser,
@@ -210,6 +299,16 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         sendMessage,
         submitFeedback,
         saveProjectIdea,
+        createStudySession,
+        joinStudySession,
+        leaveStudySession,
+        sendStudyMessage,
+        updateStudyNotes,
+        toggleStudyTask,
+        addStudyTask,
+        completeQualifyingSession,
+        updateWeeklyGoalHours,
+        toggleSaveSession,
         resetAllDemoData,
         refreshState
       }}

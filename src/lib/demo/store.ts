@@ -9,7 +9,10 @@ import {
   ChatMessage,
   AnonymousFeedback,
   GeneratedProjectIdea,
-  Achievement
+  Achievement,
+  StudySession,
+  StudyMessage,
+  StudyStreakData
 } from "@/types";
 import {
   DEMO_STUDENTS,
@@ -20,9 +23,13 @@ import {
   DEMO_CONNECTION_REQUESTS,
   DEMO_NOTIFICATIONS,
   DEMO_CHAT_MESSAGES,
-  DEMO_FEEDBACK
+  DEMO_FEEDBACK,
+  DEMO_STUDY_SESSIONS,
+  DEMO_STUDY_MESSAGES,
+  DEMO_STUDY_STREAKS
 } from "./demoData";
 import { SYSTEM_ACHIEVEMENTS, XP_RULES, checkEligibleAchievements } from "../algorithms/gamification";
+import { processSessionCompletion } from "../algorithms/studyCircles";
 
 const STORAGE_KEY_PREFIX = "mindmeld_v1_";
 
@@ -367,6 +374,270 @@ export class DemoStore {
     window.localStorage.removeItem(STORAGE_KEY_PREFIX + "feedback");
     window.localStorage.removeItem(STORAGE_KEY_PREFIX + "saved_ideas");
     window.localStorage.removeItem(STORAGE_KEY_PREFIX + "current_user_id");
+    window.localStorage.removeItem(STORAGE_KEY_PREFIX + "study_sessions");
+    window.localStorage.removeItem(STORAGE_KEY_PREFIX + "study_messages");
+    window.localStorage.removeItem(STORAGE_KEY_PREFIX + "study_streaks");
+  }
+
+  // ====================================================================
+  // STUDY CIRCLES ECOSYSTEM METHODS
+  // ====================================================================
+
+  static getStudySessions(): StudySession[] {
+    const sessions = getStorageItem<StudySession[]>("study_sessions", DEMO_STUDY_SESSIONS);
+    const students = this.getStudents();
+    return sessions.map((s) => ({
+      ...s,
+      host: students.find((st) => st.id === s.hostId) || s.host,
+      participants: (s.participantIds || []).map(
+        (pid) => students.find((st) => st.id === pid) || DEMO_STUDENTS[0]
+      )
+    }));
+  }
+
+  static setStudySessions(sessions: StudySession[]): void {
+    setStorageItem("study_sessions", sessions);
+  }
+
+  static getStudySessionById(id: string): StudySession | undefined {
+    return this.getStudySessions().find((s) => s.id === id);
+  }
+
+  static createStudySession(session: StudySession): StudySession {
+    const sessions = this.getStudySessions();
+    this.setStudySessions([session, ...sessions]);
+    this.awardXP(session.hostId, 30, `Created Study Circle: ${session.title}`);
+    return session;
+  }
+
+  static joinStudySession(sessionId: string, studentId: string): { success: boolean; message: string } {
+    const sessions = this.getStudySessions();
+    const session = sessions.find((s) => s.id === sessionId);
+    if (!session) return { success: false, message: "Session not found." };
+
+    if (session.participantIds.includes(studentId)) {
+      return { success: true, message: "Already joined this session." };
+    }
+
+    if (session.participantIds.length >= session.maxParticipants) {
+      return { success: false, message: "This study session is at full capacity." };
+    }
+
+    const updated = sessions.map((s) => {
+      if (s.id === sessionId) {
+        return {
+          ...s,
+          participantIds: [...s.participantIds, studentId]
+        };
+      }
+      return s;
+    });
+
+    this.setStudySessions(updated);
+    this.awardXP(studentId, 15, `Joined Study Circle: ${session.title}`);
+
+    // Notify host
+    if (session.hostId !== studentId) {
+      const student = this.getStudents().find((st) => st.id === studentId);
+      this.addNotification({
+        id: `notif-${Date.now()}`,
+        userId: session.hostId,
+        title: "Peer Joined Study Circle",
+        message: `${student?.fullName || "A student"} joined your session "${session.title}".`,
+        type: "system",
+        link: `/study/room/${session.id}`,
+        isRead: false,
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    return { success: true, message: "Joined session successfully." };
+  }
+
+  static leaveStudySession(sessionId: string, studentId: string): void {
+    const sessions = this.getStudySessions();
+    const updated = sessions.map((s) => {
+      if (s.id === sessionId) {
+        return {
+          ...s,
+          participantIds: s.participantIds.filter((pid) => pid !== studentId)
+        };
+      }
+      return s;
+    });
+    this.setStudySessions(updated);
+  }
+
+  static getStudyMessages(sessionId: string): StudyMessage[] {
+    const all = getStorageItem<StudyMessage[]>("study_messages", DEMO_STUDY_MESSAGES);
+    return all.filter((m) => m.sessionId === sessionId);
+  }
+
+  static sendStudyMessage(msg: Omit<StudyMessage, "id" | "timestamp">): StudyMessage {
+    const all = getStorageItem<StudyMessage[]>("study_messages", DEMO_STUDY_MESSAGES);
+    const newMsg: StudyMessage = {
+      ...msg,
+      id: `sm-${Date.now()}`,
+      timestamp: new Date().toISOString()
+    };
+    setStorageItem("study_messages", [...all, newMsg]);
+    return newMsg;
+  }
+
+  static updateStudyNotes(sessionId: string, notes: string): void {
+    const sessions = this.getStudySessions();
+    const updated = sessions.map((s) => (s.id === sessionId ? { ...s, notes } : s));
+    this.setStudySessions(updated);
+  }
+
+  static toggleStudyTask(sessionId: string, taskId: string, studentId: string): void {
+    const sessions = this.getStudySessions();
+    const updated = sessions.map((s) => {
+      if (s.id === sessionId) {
+        const checklist = (s.checklist || []).map((chk) => {
+          if (chk.id === taskId) {
+            const isCompleted = chk.completedBy.includes(studentId);
+            return {
+              ...chk,
+              completedBy: isCompleted
+                ? chk.completedBy.filter((id) => id !== studentId)
+                : [...chk.completedBy, studentId]
+            };
+          }
+          return chk;
+        });
+        return { ...s, checklist };
+      }
+      return s;
+    });
+    this.setStudySessions(updated);
+  }
+
+  static addStudyTask(sessionId: string, text: string, createdById: string): void {
+    const sessions = this.getStudySessions();
+    const updated = sessions.map((s) => {
+      if (s.id === sessionId) {
+        const checklist = s.checklist || [];
+        return {
+          ...s,
+          checklist: [
+            ...checklist,
+            { id: `chk-${Date.now()}`, text, completedBy: [], createdById }
+          ]
+        };
+      }
+      return s;
+    });
+    this.setStudySessions(updated);
+  }
+
+  static getStudyStreaks(): Record<string, StudyStreakData> {
+    return getStorageItem<Record<string, StudyStreakData>>("study_streaks", DEMO_STUDY_STREAKS);
+  }
+
+  static getStudyStreak(studentId: string): StudyStreakData {
+    const streaks = this.getStudyStreaks();
+    if (streaks[studentId]) return streaks[studentId];
+
+    return {
+      studentId,
+      currentStreak: 0,
+      longestStreak: 0,
+      totalStudyDays: 0,
+      totalStudyMinutes: 0,
+      weeklyGoalHours: 10,
+      completedSessionsCount: 0,
+      studyDates: {},
+      unlockedMilestones: []
+    };
+  }
+
+  static completeQualifyingStudySession({
+    sessionId,
+    studentId,
+    sessionDurationMinutes,
+    sessionDate = new Date().toISOString().split("T")[0]
+  }: {
+    sessionId: string;
+    studentId: string;
+    sessionDurationMinutes: number;
+    sessionDate?: string;
+  }) {
+    const streaks = this.getStudyStreaks();
+    const currentStreakData = this.getStudyStreak(studentId);
+
+    const result = processSessionCompletion({
+      streakData: currentStreakData,
+      sessionDurationMinutes,
+      sessionDate,
+      sessionId
+    });
+
+    streaks[studentId] = result.updatedStreakData;
+    setStorageItem("study_streaks", streaks);
+
+    // Award XP
+    this.awardXP(studentId, result.xpEarned, `Completed study session (${sessionDurationMinutes}m)`);
+
+    // Also update student streakDays on their student profile
+    const students = this.getStudents();
+    const updatedStudents = students.map((s) => {
+      if (s.id === studentId) {
+        return {
+          ...s,
+          streakDays: result.updatedStreakData.currentStreak
+        };
+      }
+      return s;
+    });
+    this.setStudents(updatedStudents);
+
+    // If milestone unlocked, add notification
+    result.newMilestones.forEach((ms) => {
+      this.addNotification({
+        id: `notif-${Date.now()}-${ms.days}`,
+        userId: studentId,
+        title: `Study Streak Milestone: ${ms.title}!`,
+        message: `${ms.tagline} +${ms.xpReward} XP awarded!`,
+        type: "achievement",
+        link: "/study/streaks",
+        isRead: false,
+        createdAt: new Date().toISOString()
+      });
+    });
+
+    return result;
+  }
+
+  static setWeeklyGoalHours(studentId: string, hours: number): void {
+    const streaks = this.getStudyStreaks();
+    const data = this.getStudyStreak(studentId);
+    streaks[studentId] = {
+      ...data,
+      weeklyGoalHours: Math.max(1, hours)
+    };
+    setStorageItem("study_streaks", streaks);
+  }
+
+  static getSavedSessions(studentId: string): string[] {
+    const key = `saved_sessions_${studentId}`;
+    return getStorageItem<string[]>(key, []);
+  }
+
+  static toggleSaveSession(studentId: string, sessionId: string): boolean {
+    const key = `saved_sessions_${studentId}`;
+    const saved = this.getSavedSessions(studentId);
+    let isSaved = false;
+    let updated: string[];
+    if (saved.includes(sessionId)) {
+      updated = saved.filter((id) => id !== sessionId);
+      isSaved = false;
+    } else {
+      updated = [...saved, sessionId];
+      isSaved = true;
+    }
+    setStorageItem(key, updated);
+    return isSaved;
   }
 }
 
