@@ -77,6 +77,16 @@ Animated, intelligent squad generator:
 - Protected administrative dashboard with role-based access control.
 - Platform growth telemetry, student verification directory, and moderation tools.
 
+### 12. 📚 Study Circles: Social Studying & Streak Ecosystem
+- **Virtual Study Rooms**: 4 dedicated room modes (*Silent Focus*, *Group Discussion*, *Problem Solving*, *Exam Preparation*).
+- **Integrated Pomodoro Timer**: 25/5, 50/10, and custom intervals with Web Audio API chime alerts.
+- **Shared Room Collaboration**: Collaborative markdown notes scratchpad with auto-save, interactive task checklist, and real-time room chat.
+- **Study Streak & Habit Engine**: Meaningful 20-minute qualifying threshold, duplicate daily credit prevention, timezone-safe calendar day tracking, and non-punishing break recovery permanently preserving longest streak.
+- **30-Day Activity Heatmap**: Interactive GitHub-style study telemetry grid with hover details and weekly Mon–Sun consistency checklist.
+- **6-Tier Milestone Roadmap**: Progression badges from Bronze (*3-Day Spark*) to Cosmic Master (*100-Day Legend*) with bonus XP rewards.
+- **Weekly Schedule & Target Setter**: 7-day schedule grid with timezone selector and weekly hours goal setter.
+- **AI Study Buddy Matcher**: Multi-factor compatibility scoring on subjects, levels, study times, and habit streaks with explainable match narratives.
+
 ---
 
 ## 🛠️ Technology Stack
@@ -130,8 +140,8 @@ npx vitest run
 ```
 Expected output:
 ```
-Test Files  3 passed (3)
-     Tests  11 passed (11)
+Test Files  4 passed (4)
+     Tests  19 passed (19)
 ```
 
 ### 4. Start Development Server
@@ -154,7 +164,9 @@ When ready to connect a real PostgreSQL database:
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open the **SQL Editor** in the Supabase Dashboard.
-3. Run the schema migration located at `supabase/migrations/001_initial_schema.sql`.
+3. Run the schema migrations located at:
+   - `supabase/migrations/001_initial_schema.sql` (Core profiles, teams, missions, matching)
+   - `supabase/migrations/002_study_circles.sql` (Study sessions, checklists, streaks, notes)
 4. (Optional) Run the seed dataset at `supabase/seed.sql`.
 5. Copy your credentials into `.env.local`:
 ```bash
