@@ -188,6 +188,7 @@ MINDMELD will automatically detect the configuration and connect to Supabase Aut
 
 ---
 deployed link:https://mind-meld-evsn2dvpi-bhavithamarikeeris-projects.vercel.app/
+deployed link:https://mind-meld-eight.vercel.app?_vercel_share=kJ2chwtBrx2B0ahncLozoTLdTATjtSIQ
 
 ## 📄 License
 MIT License. Crafted for collegiate builders, researchers, and hackathon competitors.
