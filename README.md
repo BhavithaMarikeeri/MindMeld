@@ -186,8 +186,7 @@ MINDMELD will automatically detect the configuration and connect to Supabase Aut
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 4. Click **Deploy**. Vercel will build and launch MINDMELD with zero additional configuration.
 
----
-deployed link:https://mind-meld-evsn2dvpi-bhavithamarikeeris-projects.vercel.app/
+
 deployed link:https://mind-meld-eight.vercel.app?_vercel_share=kJ2chwtBrx2B0ahncLozoTLdTATjtSIQ
 
 ## 📄 License
